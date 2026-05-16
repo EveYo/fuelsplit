@@ -1,67 +1,27 @@
-import { z } from "zod";
+# FuelSplit
 
-// Request / validation schemas
-export const insertPersonSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(40, "Name too long"),
-});
+A mobile-first web app for splitting fuel costs between friends based on how many kilometers each person rode in the car. Backed by Supabase.
 
-export const insertTripSchema = z
-  .object({
-    odometerBefore: z.number().nonnegative(),
-    odometerAfter: z.number().positive(),
-    passengerIds: z
-      .array(z.number().int().positive())
-      .min(1, "At least one passenger required"),
-    note: z.string().max(200).optional().nullable(),
-  })
-  .refine((d) => d.odometerAfter > d.odometerBefore, {
-    message: "Odometer after must be greater than odometer before",
-    path: ["odometerAfter"],
-  });
+## Tech
+- React + Vite + Tailwind + shadcn/ui
+- Express backend
+- Supabase (Postgres) for data
 
-export const finalizeRefuelSchema = z.object({
-  totalCost: z.number().positive(),
-  currency: z.string().min(1).default("AUD"),
-});
+## Deploy on Render
 
-// App-facing types
+1. Create a new Web Service from this repo on [Render](https://dashboard.render.com/select-repo?type=web).
+2. Render will auto-detect `render.yaml`. Confirm the settings.
+3. Add the two environment variables when prompted:
+   - `SUPABASE_URL`
+   - `SUPABASE_ANON_KEY`
+4. Click **Create Web Service**. First deploy takes ~3-5 minutes.
 
-export type Person = {
-  id: number;
-  name: string;
-  createdAt: number;
-};
+## Run locally
 
-export type InsertPerson = z.infer<typeof insertPersonSchema>;
+```bash
+npm install
+cp .env.example .env   # then fill in SUPABASE_URL and SUPABASE_ANON_KEY
+npm run dev
+```
 
-export type Trip = {
-  id: number;
-  odometerBefore: number;
-  odometerAfter: number;
-  distance: number;
-  passengerIds: number[];
-  note: string | null;
-  settled: boolean;
-  refuelId: number | null;
-  createdAt: number;
-};
-
-export type InsertTrip = z.infer<typeof insertTripSchema>;
-
-export type PersonBreakdown = {
-  personId: number;
-  name: string;
-  km: number;
-  amount: number;
-};
-
-export type Refuel = {
-  id: number;
-  totalCost: number;
-  currency: string;
-  tripIds: number[];
-  perPersonBreakdown: PersonBreakdown[];
-  createdAt: number;
-};
-
-export type FinalizeRefuelInput = z.infer<typeof finalizeRefuelSchema>;
+Open http://localhost:5000
